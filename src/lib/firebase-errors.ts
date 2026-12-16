@@ -1,3 +1,5 @@
+import { ErroValidacao } from "@/lib/relatos";
+
 // Traduz códigos de erro do Firebase Auth para mensagens amigáveis (PT-BR).
 // Evita exibir o texto cru do SDK (ex.: "auth/weak-password") nas mensagens da tela.
 
@@ -54,4 +56,25 @@ export function getFriendlyLoginErrorMessage(error: unknown): string {
     return LOGIN_MESSAGES[code] ?? LOGIN_FALLBACK_MESSAGE;
   }
   return LOGIN_FALLBACK_MESSAGE;
+}
+
+const BANCO_MESSAGES: Record<string, string> = {
+  "permission-denied": "Você não tem permissão para fazer isso.",
+  unavailable: "Sem conexão com o banco. Tente de novo.",
+  "not-found": "Esse registro não existe mais.",
+  "deadline-exceeded": "O banco demorou para responder. Tente de novo.",
+};
+
+export function mensagemErroBanco(error: unknown): string {
+  if (error instanceof ErroValidacao) return error.message;
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof (error as { code: unknown }).code === "string"
+  ) {
+    const code = (error as { code: string }).code;
+    return BANCO_MESSAGES[code] ?? "Algo deu errado ao falar com o banco.";
+  }
+  return "Algo deu errado ao falar com o banco.";
 }
