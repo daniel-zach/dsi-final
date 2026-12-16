@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ehDono(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function textoValido(valor, min, max) {
+      return valor is string && valor.size() >= min && valor.size() <= max;
+    }
+
+    // Perfil criado no cadastro
+    match /users/{uid} {
+      function perfilValido(d) {
+        return d.keys().hasOnly(['uid', 'email', 'bairro', 'createdAt', 'updatedAt'])
+          && d.uid == uid
+          && d.email is string
+          && d.bairro is string;
+      }
+
+      allow read: if ehDono(uid);
+      allow create, update: if ehDono(uid) && perfilValido(request.resource.data);
+      allow delete: if false;
+
+      // Relato (entidade forte)
+      match /relatos/{relatoId} {
+        function relatoValido(d) {
+          return d.keys().hasOnly(['titulo', 'bairro', 'data', 'descricao', 'criadoEm', 'atualizadoEm'])
+            && textoValido(d.titulo, 1, 80)
+            && textoValido(d.bairro, 1, 60)
+            && d.data is timestamp
+            && textoValido(d.descricao, 0, 500)
+            && d.criadoEm is timestamp
+            && d.atualizadoEm is timestamp;
+        }
+
+        allow read, delete: if ehDono(uid);
+        allow create: if ehDono(uid) && relatoValido(request.resource.data);
+        allow update: if ehDono(uid) && relatoValido(request.resource.data)
+          && request.resource.data.criadoEm == resource.data.criadoEm;
+
+        // Ponto alagado: só existe dentro de um relato
+        match /pontos/{pontoId} {
+          function pontoValido(d) {
+            return d.keys().hasOnly(['local', 'nivel', 'situacao', 'criadoEm', 'atualizadoEm'])
+              && textoValido(d.local, 1, 100)
+              && d.nivel in ['tornozelo', 'joelho', 'cintura']
+              && d.situacao in ['alagado', 'escoou']
+              && d.criadoEm is timestamp
+              && d.atualizadoEm is timestamp;
+          }
+
+          function relatoExiste() {
+            return exists(/databases/$(database)/documents/users/$(uid)/relatos/$(relatoId));
+          }
+
+          allow read, delete: if ehDono(uid);
+          allow create: if ehDono(uid) && relatoExiste() && pontoValido(request.resource.data);
+          allow update: if ehDono(uid) && pontoValido(request.resource.data)
+            && request.resource.data.criadoEm == resource.data.criadoEm;
+        }
+      }
+    }
+
+    // O resto fica fechado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
