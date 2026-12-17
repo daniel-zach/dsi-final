@@ -16,9 +16,9 @@ Este branch contém só as alterações novas, sem as telas de Início e Alertas
 
 ### Relatos
 
-| Criar |
-|:---:|
-| <img src="docs/gifs/relatos_criar.gif" width="250" alt="Criando um relato"> |
+| Criar | Remover |
+|:---:|:---:|
+| <img src="docs/gifs/relatos_criar.gif" width="250" alt="Criando um relato"> | <img src="docs/gifs/relatos_remover.gif" width="250" alt="Removendo um relato"> |
 
 ### Pontos alagados
 
