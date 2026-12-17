@@ -8,7 +8,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
 import { BotaoIcone, Cabecalho, voltar } from "@/components/cabecalho";
@@ -37,7 +36,6 @@ export default function DetalheRelato() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useSession();
   const uid = user?.uid ?? "";
-  const insets = useSafeAreaInsets();
 
   const { relato, carregando, erro: erroRelato } = useRelato(id);
   const {
@@ -168,10 +166,7 @@ export default function DetalheRelato() {
       />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.conteudo,
-          { paddingBottom: insets.bottom + 32 },
-        ]}
+        contentContainerStyle={[styles.conteudo, styles.fimLista]}
       >
         {erro ? (
           <MensagemInline
@@ -270,6 +265,9 @@ const styles = StyleSheet.create({
   conteudo: {
     padding: 20,
     gap: 12,
+  },
+  fimLista: {
+    paddingBottom: 32,
   },
   resumo: {
     backgroundColor: "#FFFFFF",

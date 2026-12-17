@@ -10,13 +10,22 @@ service cloud.firestore {
       return valor is string && valor.size() >= min && valor.size() <= max;
     }
 
-    // Perfil criado no cadastro
+    function opcional(d, campo, tipoOk) {
+      return !(campo in d) || tipoOk;
+    }
+
+    // Perfil criado no cadastro, com as preferências das abas Início e Alertas
     match /users/{uid} {
       function perfilValido(d) {
-        return d.keys().hasOnly(['uid', 'email', 'bairro', 'createdAt', 'updatedAt'])
+        return d.keys().hasOnly(['uid', 'email', 'bairro', 'createdAt', 'updatedAt',
+                                 'bairrosFavoritos', 'notificarChuva', 'notificarDesastres', 'janelasAlerta'])
           && d.uid == uid
           && d.email is string
-          && d.bairro is string;
+          && d.bairro is string
+          && opcional(d, 'bairrosFavoritos', d.get('bairrosFavoritos', []) is list && d.get('bairrosFavoritos', []).size() <= 3)
+          && opcional(d, 'notificarChuva', d.get('notificarChuva', false) is bool)
+          && opcional(d, 'notificarDesastres', d.get('notificarDesastres', false) is bool)
+          && opcional(d, 'janelasAlerta', d.get('janelasAlerta', []) is list && d.get('janelasAlerta', []).size() <= 8);
       }
 
       allow read: if ehDono(uid);

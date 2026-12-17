@@ -70,7 +70,7 @@ export default function Login() {
 
             <Text style={styles.title}>Entrar</Text>
             <Text style={styles.subtitle}>
-              Acesse sua conta para registrar e acompanhar seus relatos de alagamento.
+              Acesse sua conta para acompanhar a chuva e seus relatos de alagamento.
             </Text>
 
             <View style={styles.form}>

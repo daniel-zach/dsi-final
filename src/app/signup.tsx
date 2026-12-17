@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Image,
   KeyboardAvoidingView,
@@ -110,6 +111,12 @@ export default function Signup() {
       const bairroOficial = normalizarBairroOficial(bairro) || bairro;
       const agora = new Date().toISOString();
 
+      // Guarda o bairro no aparelho antes: se o banco falhar, a Início ainda sabe qual é
+      await AsyncStorage.setItem(
+        `@AlertaChuva:${credencial.user.uid}:bairro`,
+        bairroOficial
+      ).catch(() => {});
+
       // Perfil em users/{uid}. A conta já foi criada; se o perfil falhar,
       // o usuário ainda entra normalmente.
       try {
@@ -131,7 +138,7 @@ export default function Signup() {
       setHasError(false);
       setMensagemErro("");
 
-      // Sem router.replace: o cadastro já loga o usuário e o guard em _layout.tsx leva para /relatos.
+      // Sem router.replace: o cadastro já loga o usuário e o guard em _layout.tsx leva para /home.
     } catch (error: unknown) {
       const codigo =
         typeof error === "object" &&
@@ -196,7 +203,7 @@ export default function Signup() {
             <Text style={styles.title}>Criar conta</Text>
 
             <Text style={styles.subtitle}>
-              Cadastre-se para registrar os alagamentos que você encontrar no seu bairro.
+              Cadastre-se para acompanhar a chuva e registrar os alagamentos do seu bairro.
             </Text>
 
             <View style={styles.form}>

@@ -8,19 +8,17 @@ import {
   Text,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
 import { MensagemInline } from "@/components/mensagem-inline";
 import { RelatoCard } from "@/components/relato-card";
-import { useSession } from "@/contexts/sessionContext";
 import { useRelatos } from "@/hooks/useRelatos";
+import { contar } from "@/lib/formato";
 
 // Rota /relatos: lista dos relatos do usuário logado
 export default function MeusRelatos() {
-  const { user, logout } = useSession();
   const { relatos, carregando, erro } = useRelatos();
-  const insets = useSafeAreaInsets();
 
   const novoRelato = () => router.push("/relatos/novo");
 
@@ -53,6 +51,7 @@ export default function MeusRelatos() {
         data={relatos}
         keyExtractor={(r) => r.id}
         contentContainerStyle={styles.lista}
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <RelatoCard
             relato={item}
@@ -64,23 +63,28 @@ export default function MeusRelatos() {
   }
 
   return (
-    <View style={styles.tela}>
-      <View style={[styles.topo, { paddingTop: insets.top + 16 }]}>
+    <SafeAreaView style={styles.tela} edges={["top"]}>
+      <View style={styles.topo}>
         <View style={styles.topoTextos}>
           <Text style={styles.titulo}>Meus relatos</Text>
-          <Text style={styles.subtitulo} numberOfLines={1}>
-            {user?.email}
-          </Text>
+          {relatos.length > 0 ? (
+            <Text style={styles.subtitulo}>
+              {contar(relatos.length, "alagamento registrado", "alagamentos registrados")}
+            </Text>
+          ) : null}
         </View>
-        <Pressable
-          style={styles.sair}
-          onPress={() => logout()}
-          hitSlop={6}
-          accessibilityRole="button"
-        >
-          <Ionicons name="log-out-outline" size={18} color="#2563EB" />
-          <Text style={styles.sairTexto}>Sair</Text>
-        </Pressable>
+
+        {relatos.length > 0 ? (
+          <Pressable
+            onPress={novoRelato}
+            style={({ pressed }) => [styles.botaoNovo, pressed && styles.pressionado]}
+            accessibilityRole="button"
+            accessibilityLabel="Novo relato"
+          >
+            <Ionicons name="add" size={16} color="#2563EB" />
+            <Text style={styles.botaoNovoTexto}>Novo</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {erro ? (
@@ -90,13 +94,7 @@ export default function MeusRelatos() {
       ) : null}
 
       {conteudo}
-
-      {relatos.length > 0 ? (
-        <View style={[styles.rodape, { paddingBottom: insets.bottom + 16 }]}>
-          <Button label="Novo relato" onPress={novoRelato} />
-        </View>
-      ) : null}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -110,39 +108,42 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     paddingHorizontal: 20,
-    paddingBottom: 16,
-    backgroundColor: "#FFFFFF",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E2E8F0",
+    paddingTop: 14,
+    paddingBottom: 4,
   },
   topoTextos: {
     flex: 1,
   },
   titulo: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: "800",
     color: "#0F172A",
   },
   subtitulo: {
-    fontSize: 14,
+    fontSize: 13,
     color: "#64748B",
+    marginTop: 2,
   },
-  sair: {
+  botaoNovo: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 6,
     borderRadius: 999,
     backgroundColor: "#EFF6FF",
   },
-  sairTexto: {
+  botaoNovoTexto: {
     color: "#2563EB",
+    fontSize: 13,
     fontWeight: "700",
+  },
+  pressionado: {
+    opacity: 0.6,
   },
   erro: {
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: 12,
   },
   centro: {
     flex: 1,
@@ -151,6 +152,7 @@ const styles = StyleSheet.create({
   },
   lista: {
     padding: 20,
+    paddingTop: 12,
     gap: 12,
   },
   vazio: {
@@ -183,12 +185,5 @@ const styles = StyleSheet.create({
   vazioBotao: {
     alignSelf: "stretch",
     marginTop: 16,
-  },
-  rodape: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    backgroundColor: "#FFFFFF",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#E2E8F0",
   },
 });

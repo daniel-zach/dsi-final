@@ -25,7 +25,7 @@ function RootNavigator() {
   }, [initializing]);
 
   // Não monta nenhuma rota antes de saber se há usuário; senão um link direto
-  // para /relatos (web) seria tratado como "deslogado" por engano.
+  // para /home (web) seria tratado como "deslogado" por engano.
   if (initializing) {
     return null;
   }
@@ -36,7 +36,7 @@ function RootNavigator() {
 
       {/* Só existe com usuário logado. Ao deslogar, o router sai. */}
       <Stack.Protected guard={!!user}>
-        <Stack.Screen name="relatos" />
+        <Stack.Screen name="(tabs)" />
       </Stack.Protected>
 
       {/* Só existe sem usuário. Ao logar/cadastrar, o router sai. */}

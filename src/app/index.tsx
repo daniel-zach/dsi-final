@@ -4,5 +4,5 @@ import { useSession } from "@/contexts/sessionContext";
 
 export default function Index() {
   const { user } = useSession();
-  return <Redirect href={user ? "/relatos" : "/login"} />;
+  return <Redirect href={user ? "/home" : "/login"} />;
 }

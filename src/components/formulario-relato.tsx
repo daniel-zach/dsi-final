@@ -9,7 +9,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -27,15 +26,20 @@ import {
 
 type Props = {
   inicial?: DadosRelato;
+  bairroPadrao?: string;
   textoBotao: string;
   aoSalvar: (dados: DadosRelato) => Promise<void>;
 };
 
 // Mesmo formulário para criar e para editar um relato
-export function FormularioRelato({ inicial, textoBotao, aoSalvar }: Props) {
-  const insets = useSafeAreaInsets();
+export function FormularioRelato({
+  inicial,
+  bairroPadrao,
+  textoBotao,
+  aoSalvar,
+}: Props) {
   const [titulo, setTitulo] = useState(inicial?.titulo ?? "");
-  const [bairro, setBairro] = useState(inicial?.bairro ?? "");
+  const [bairro, setBairro] = useState(inicial?.bairro ?? bairroPadrao ?? "");
   const [dataTexto, setDataTexto] = useState(
     formatarData(inicial?.data ?? new Date()),
   );
@@ -85,10 +89,7 @@ export function FormularioRelato({ inicial, textoBotao, aoSalvar }: Props) {
       behavior={Platform.select({ ios: "padding", android: "height" })}
     >
       <ScrollView
-        contentContainerStyle={[
-          styles.conteudo,
-          { paddingBottom: insets.bottom + 32 },
-        ]}
+        contentContainerStyle={styles.conteudo}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.rotuloLinha}>
@@ -196,6 +197,7 @@ const styles = StyleSheet.create({
   },
   conteudo: {
     padding: 20,
+    paddingBottom: 32,
     gap: 8,
   },
   rotuloLinha: {
