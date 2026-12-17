@@ -22,3 +22,15 @@ export const theme = {
 } as const;
 
 export type Theme = typeof theme;
+
+// Uma cor por nível da água, do mais raso ao mais fundo
+export const CORES_NIVEL = {
+  tornozelo: "#CA8A04",
+  joelho: "#EA580C",
+  cintura: "#DC2626",
+} as const;
+
+export const CORES_SITUACAO = {
+  alagado: "#2563EB",
+  escoou: "#16A34A",
+} as const;
