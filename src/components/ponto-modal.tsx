@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,6 +33,11 @@ import {
 } from "@/lib/relatos";
 import { CORES_NIVEL, CORES_SITUACAO } from "@/theme";
 
+// Mesma animação do seletor de bairro: o fundo esmaece e só a folha sobe
+const DURACAO_ENTRADA_MS = 280;
+const DURACAO_SAIDA_MS = 200;
+const USAR_DRIVER_NATIVO = Platform.OS !== "web";
+
 type Props = {
   visivel: boolean;
   // null quando é um ponto novo
@@ -45,6 +53,41 @@ export function PontoModal({ visivel, ponto, aoFechar, aoSalvar }: Props) {
   const [situacao, setSituacao] = useState<Situacao>("alagado");
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
+
+  const { height: alturaTela } = useWindowDimensions();
+  const [montado, setMontado] = useState(visivel);
+  const progresso = useRef(new Animated.Value(visivel ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (visivel) setMontado(true);
+  }, [visivel]);
+
+  useEffect(() => {
+    if (!montado) return;
+
+    if (visivel) {
+      Animated.timing(progresso, {
+        toValue: 1,
+        duration: DURACAO_ENTRADA_MS,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: USAR_DRIVER_NATIVO,
+      }).start();
+    } else {
+      Animated.timing(progresso, {
+        toValue: 0,
+        duration: DURACAO_SAIDA_MS,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: USAR_DRIVER_NATIVO,
+      }).start(({ finished }) => {
+        if (finished) setMontado(false);
+      });
+    }
+  }, [visivel, montado, progresso]);
+
+  const deslocamentoFolha = progresso.interpolate({
+    inputRange: [0, 1],
+    outputRange: [alturaTela, 0],
+  });
 
   // Toda vez que abre, começa com os dados do ponto (ou vazio)
   useEffect(() => {
@@ -83,9 +126,9 @@ export function PontoModal({ visivel, ponto, aoFechar, aoSalvar }: Props) {
 
   return (
     <Modal
-      visible={visivel}
+      visible={montado}
       transparent
-      animationType="slide"
+      animationType="none"
       statusBarTranslucent
       onRequestClose={fechar}
     >
@@ -93,9 +136,21 @@ export function PontoModal({ visivel, ponto, aoFechar, aoSalvar }: Props) {
         style={styles.fundo}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.escurecimento, { opacity: progresso }]}
+        />
         <Pressable style={styles.areaFechar} onPress={fechar} />
 
-        <View style={[styles.folha, { paddingBottom: insets.bottom + 20 }]}>
+        <Animated.View
+          style={[
+            styles.folha,
+            {
+              paddingBottom: insets.bottom + 20,
+              transform: [{ translateY: deslocamentoFolha }],
+            },
+          ]}
+        >
           <View style={styles.alca} />
           <Text style={styles.titulo}>
             {ponto ? "Editar ponto" : "Novo ponto alagado"}
@@ -154,7 +209,7 @@ export function PontoModal({ visivel, ponto, aoFechar, aoSalvar }: Props) {
               disabled={salvando}
             />
           </View>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -164,6 +219,9 @@ const styles = StyleSheet.create({
   fundo: {
     flex: 1,
     justifyContent: "flex-end",
+  },
+  escurecimento: {
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(15, 23, 42, 0.4)",
   },
   areaFechar: {
