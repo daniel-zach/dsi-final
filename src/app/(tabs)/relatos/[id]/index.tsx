@@ -13,7 +13,7 @@ import { Button } from "@/components/button";
 import { BotaoIcone, Cabecalho, voltar } from "@/components/cabecalho";
 import { ConfirmarModal } from "@/components/confirmar-modal";
 import { MensagemInline } from "@/components/mensagem-inline";
-import { PontoCard } from "@/components/ponto-card";
+import { MODO_MOBILE, PontoCard } from "@/components/ponto-card";
 import { PontoModal } from "@/components/ponto-modal";
 import { useSession } from "@/contexts/sessionContext";
 import { usePontos } from "@/hooks/usePontos";
@@ -47,6 +47,8 @@ export default function DetalheRelato() {
   const [modalPonto, setModalPonto] = useState(false);
   const [pontoEditado, setPontoEditado] = useState<Ponto | null>(null);
   const [pontoOcupado, setPontoOcupado] = useState<string | null>(null);
+  // No celular, só um card fica com o "Excluir" aparecendo por vez
+  const [pontoAberto, setPontoAberto] = useState<string | null>(null);
 
   // O alvo fica guardado enquanto a janela some, para o texto não piscar
   const [alvo, setAlvo] = useState<AlvoExclusao>({ tipo: "relato" });
@@ -80,6 +82,18 @@ export default function DetalheRelato() {
       setErro(mensagemErroBanco(e));
     } finally {
       setPontoOcupado(null);
+    }
+  }
+
+  // Arrastar o card até o fim já conta como confirmação, igual aos horários
+  async function excluirArrastando(ponto: Ponto): Promise<boolean> {
+    setErro("");
+    try {
+      await excluirPonto(uid, id, ponto.id);
+      return true;
+    } catch (e) {
+      setErro(mensagemErroBanco(e));
+      return false;
     }
   }
 
@@ -207,6 +221,12 @@ export default function DetalheRelato() {
           ))}
         </View>
 
+        {MODO_MOBILE && pontos.length > 0 ? (
+          <Text style={styles.dica}>
+            Toque num ponto para editar ou arraste para a esquerda para excluir.
+          </Text>
+        ) : null}
+
         {erroPontos ? <MensagemInline tipo="erro" texto={erroPontos} /> : null}
 
         {carregandoPontos ? (
@@ -224,6 +244,9 @@ export default function DetalheRelato() {
               aoEditar={() => abrirEdicaoPonto(ponto)}
               aoAlternarSituacao={() => alternarSituacao(ponto)}
               aoExcluir={() => pedirExclusao({ tipo: "ponto", ponto })}
+              aoExcluirArrastando={() => excluirArrastando(ponto)}
+              aberto={pontoAberto === ponto.id}
+              aoAlterarAberto={setPontoAberto}
             />
           ))
         )}
@@ -321,6 +344,10 @@ const styles = StyleSheet.create({
   legendaTexto: {
     fontSize: 13,
     color: "#475569",
+  },
+  dica: {
+    fontSize: 13,
+    color: "#64748B",
   },
   carregandoPontos: {
     paddingVertical: 20,
