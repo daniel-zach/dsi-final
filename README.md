@@ -18,9 +18,9 @@ O branch `apenas-relatos` contém só as alterações novas, sem as telas de In�
 
 ### Relatos
 
-| Criar |
-|:---:|
-| <img src="docs/gifs/relatos_criar.gif" width="250" alt="Criando um relato"> |
+| Criar | Remover |
+|:---:|:---:|
+| <img src="docs/gifs/relatos_criar.gif" width="250" alt="Criando um relato"> |<img src="docs\gifs\relatos_remover.gif" width="250" alt="Removendo um relato">|
 
 ### Pontos alagados
 
