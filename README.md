@@ -1,8 +1,10 @@
 # Relatos de alagamento
 
-O AlertaChuva com reigstro de alagamentos por bairro. Projeto individual da final de DSI, feito a partir do app do nosso grupo.
+O AlertaChuva com registro de alagamentos por bairro. Projeto individual da final de DSI, feito a partir do app do nosso grupo.
 
-> **Obs.:** o branch `apenas-relatos` contém só as alterações novas, sem as telas de Início e Alertas trazidas do projeto original.
+A ideia seria criar uma base que permita aos usuários enviar informações sobre seus bairros para ajudar outros usuários e, possivelmente, alimentar outros modelos de previsão.
+
+O branch `apenas-relatos` contém só as alterações novas, sem as telas de Início e Alertas trazidas do projeto original.
 
 ## O que ele faz
 
@@ -11,6 +13,20 @@ O AlertaChuva com reigstro de alagamentos por bairro. Projeto individual da fina
 - CRUD dos pontos alagados de cada relato, com o nível da água e se já escoou
 - Início com o risco do bairro e a previsão de chuva
 - Alertas com horários de notificação
+
+## Demonstração
+
+### Relatos
+
+| Criar |
+|:---:|
+| <img src="docs/gifs/relatos_criar.gif" width="250" alt="Criando um relato"> |
+
+### Pontos alagados
+
+| Criar | Editar | Remover |
+|:---:|:---:|:---:|
+| <img src="docs/gifs/pontos_criar.gif" width="250" alt="Criando um ponto"> | <img src="docs/gifs/pontos_editar.gif" width="250" alt="Editando um ponto"> | <img src="docs/gifs/pontos_remover.gif" width="250" alt="Removendo um ponto"> |
 
 ## Tecnologias
 
