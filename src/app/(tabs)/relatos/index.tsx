@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -12,13 +13,34 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
 import { MensagemInline } from "@/components/mensagem-inline";
+import { MODO_MOBILE } from "@/components/card-deslizavel";
 import { RelatoCard } from "@/components/relato-card";
+import { useSession } from "@/contexts/sessionContext";
 import { useRelatos } from "@/hooks/useRelatos";
+import { mensagemErroBanco } from "@/lib/firebase-errors";
 import { contar } from "@/lib/formato";
+import { excluirRelato } from "@/services/relatos";
 
 // Rota /relatos: lista dos relatos do usuário logado
 export default function MeusRelatos() {
   const { relatos, carregando, erro } = useRelatos();
+  const { user } = useSession();
+  // No celular, só um card fica com o "Excluir" aparecendo por vez
+  const [relatoAberto, setRelatoAberto] = useState<string | null>(null);
+  const [erroExclusao, setErroExclusao] = useState("");
+
+  // Arrastar até o fim já conta como confirmação, igual aos pontos
+  async function excluirArrastando(id: string): Promise<boolean> {
+    if (!user) return false;
+    setErroExclusao("");
+    try {
+      await excluirRelato(user.uid, id);
+      return true;
+    } catch (e) {
+      setErroExclusao(mensagemErroBanco(e));
+      return false;
+    }
+  }
 
   const novoRelato = () => router.push("/relatos/novo");
 
@@ -52,10 +74,20 @@ export default function MeusRelatos() {
         keyExtractor={(r) => r.id}
         contentContainerStyle={styles.lista}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          MODO_MOBILE ? (
+            <Text style={styles.dica}>
+              Toque num relato para abrir ou arraste para a esquerda para excluir.
+            </Text>
+          ) : undefined
+        }
         renderItem={({ item }) => (
           <RelatoCard
             relato={item}
             onPress={() => router.push(`/relatos/${item.id}`)}
+            aberto={relatoAberto === item.id}
+            aoAlterarAberto={setRelatoAberto}
+            aoExcluir={() => excluirArrastando(item.id)}
           />
         )}
       />
@@ -90,6 +122,16 @@ export default function MeusRelatos() {
       {erro ? (
         <View style={styles.erro}>
           <MensagemInline tipo="erro" texto={erro} />
+        </View>
+      ) : null}
+
+      {erroExclusao ? (
+        <View style={styles.erro}>
+          <MensagemInline
+            tipo="erro"
+            texto={erroExclusao}
+            aoFechar={() => setErroExclusao("")}
+          />
         </View>
       ) : null}
 
@@ -144,6 +186,10 @@ const styles = StyleSheet.create({
   erro: {
     paddingHorizontal: 20,
     paddingTop: 12,
+  },
+  dica: {
+    fontSize: 13,
+    color: "#64748B",
   },
   centro: {
     flex: 1,

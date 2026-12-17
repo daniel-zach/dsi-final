@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { CardDeslizavel, MODO_MOBILE } from "@/components/card-deslizavel";
 import { usePontos } from "@/hooks/usePontos";
 import { contar, formatarData } from "@/lib/formato";
 import type { Relato } from "@/lib/relatos";
@@ -9,9 +10,19 @@ import { CORES_NIVEL } from "@/theme";
 type Props = {
   relato: Relato;
   onPress: () => void;
+  // Só no celular: arrastar para a esquerda exclui o relato e os pontos
+  aberto: boolean;
+  aoAlterarAberto: (id: string | null) => void;
+  aoExcluir: () => Promise<boolean>;
 };
 
-export function RelatoCard({ relato, onPress }: Props) {
+export function RelatoCard({
+  relato,
+  onPress,
+  aberto,
+  aoAlterarAberto,
+  aoExcluir,
+}: Props) {
   const { pontos, carregando } = usePontos(relato.id);
   const alagados = pontos.filter((p) => p.situacao === "alagado").length;
 
@@ -24,12 +35,8 @@ export function RelatoCard({ relato, onPress }: Props) {
       resumo = `${contar(pontos.length, "ponto", "pontos")} · ${alagados} ainda ${alagados === 1 ? "alagado" : "alagados"}`;
   }
 
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.card, pressed && styles.pressionado]}
-      onPress={onPress}
-      accessibilityRole="button"
-    >
+  const conteudo = (
+    <>
       <View style={styles.topo}>
         <Text style={styles.titulo} numberOfLines={2}>
           {relato.titulo}
@@ -59,18 +66,57 @@ export function RelatoCard({ relato, onPress }: Props) {
         </View>
         <Text style={styles.resumo}>{resumo}</Text>
       </View>
-    </Pressable>
+    </>
+  );
+
+  if (!MODO_MOBILE) {
+    return (
+      <Pressable
+        style={({ pressed }) => [styles.card, styles.borda, pressed && styles.pressionado]}
+        onPress={onPress}
+        accessibilityRole="button"
+      >
+        {conteudo}
+      </Pressable>
+    );
+  }
+
+  return (
+    <CardDeslizavel
+      id={relato.id}
+      rotulo={`relato ${relato.titulo}`}
+      aberto={aberto}
+      aoAlterarAberto={aoAlterarAberto}
+      aoExcluir={aoExcluir}
+      estilo={styles.raio}
+    >
+      {(tocar) => (
+        <Pressable
+          style={({ pressed }) => [styles.card, pressed && styles.pressionado]}
+          onPress={() => tocar(onPress)}
+          accessibilityRole="button"
+          accessibilityHint="Toque para abrir ou arraste para a esquerda para excluir"
+        >
+          {conteudo}
+        </Pressable>
+      )}
+    </CardDeslizavel>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 16,
     padding: 16,
     gap: 8,
     backgroundColor: "#FFFFFF",
+  },
+  borda: {
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 16,
+  },
+  raio: {
+    borderRadius: 16,
   },
   pressionado: {
     opacity: 0.75,
